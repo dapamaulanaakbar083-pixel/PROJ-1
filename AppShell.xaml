@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:AppFlowyMAUI"
+       xmlns:views="clr-namespace:AppFlowyMAUI.Views"
+       Title="AppFlowyMAUI">
+
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{DynamicResource Primary}" HeightRequest="100">
+            <StackLayout Orientation="Horizontal" HorizontalOptions="Center" VerticalOptions="Center">
+                <Image Source="appflowy_icon.png" WidthRequest="40" HeightRequest="40"/>
+                <Label Text="AppFlowy" FontSize="20" TextColor="White" VerticalOptions="Center" Margin="10,0,0,0"/>
+            </StackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- Workspace Section -->
+    <FlyoutItem Title="Workspace" Icon="workspace_icon.png">
+        <ShellContent Title="Home" Icon="home_icon.png" Route="home" ContentTemplate="{DataTemplate views:HomePage}" />
+    </FlyoutItem>
+
+    <!-- Document Views -->
+    <FlyoutItem Title="Pages" Icon="document_icon.png">
+        <ShellContent Title="Documents" Icon="document_icon.png" Route="documents" ContentTemplate="{DataTemplate views:DocumentListPage}" />
+    </FlyoutItem>
+
+    <!-- Database Views -->
+    <FlyoutItem Title="Databases" Icon="database_icon.png">
+        <ShellContent Title="Grid View" Icon="grid_icon.png" Route="grid" ContentTemplate="{DataTemplate views:GridPage}" />
+        <ShellContent Title="Board View" Icon="board_icon.png" Route="board" ContentTemplate="{DataTemplate views:BoardPage}" />
+        <ShellContent Title="Calendar View" Icon="calendar_icon.png" Route="calendar" ContentTemplate="{DataTemplate views:CalendarPage}" />
+    </FlyoutItem>
+
+    <!-- AI Chat -->
+    <FlyoutItem Title="AI Chat" Icon="chat_icon.png">
+        <ShellContent Title="Chat" Icon="chat_icon.png" Route="chat" ContentTemplate="{DataTemplate views:ChatPage}" />
+    </FlyoutItem>
+
+    <!-- Settings -->
+    <FlyoutItem Title="Settings" Icon="settings_icon.png">
+        <ShellContent Title="Account" Icon="account_icon.png" Route="settings/account" ContentTemplate="{DataTemplate views:AccountSettingsPage}" />
+        <ShellContent Title="Workspace" Icon="workspace_icon.png" Route="settings/workspace" ContentTemplate="{DataTemplate views:WorkspaceSettingsPage}" />
+        <ShellContent Title="Appearance" Icon="appearance_icon.png" Route="settings/appearance" ContentTemplate="{DataTemplate views:AppearanceSettingsPage}" />
+        <ShellContent Title="Cloud" Icon="cloud_icon.png" Route="settings/cloud" ContentTemplate="{DataTemplate views:CloudSettingsPage}" />
+        <ShellContent Title="Notifications" Icon="notification_icon.png" Route="settings/notifications" ContentTemplate="{DataTemplate views:NotificationSettingsPage}" />
+        <ShellContent Title="Shortcuts" Icon="shortcut_icon.png" Route="settings/shortcuts" ContentTemplate="{DataTemplate views:ShortcutSettingsPage}" />
+    </FlyoutItem>
+
+    <!-- Trash -->
+    <FlyoutItem Title="Trash" Icon="trash_icon.png">
+        <ShellContent Title="Trash" Icon="trash_icon.png" Route="trash" ContentTemplate="{DataTemplate views:TrashPage}" />
+    </FlyoutItem>
+
+</Shell>

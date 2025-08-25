@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.CalendarPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AppFlowyMAUI.ViewModels"
+             Title="{Binding CurrentView.Name}">
+
+    <ContentPage.BindingContext>
+        <viewModels:CalendarViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add Event" Command="{Binding Path=BindingContext.AddEventCommand, Source={x:Reference CalendarPageRef}}" />
+        <ToolbarItem Text="Today" Command="{Binding TodayCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid x:Name="CalendarPageRef" RowDefinitions="Auto,Auto,*">
+        <!-- Calendar Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" Padding="10" BackgroundColor="LightGray">
+            <Button Grid.Column="0" Text="←" Command="{Binding PreviousPeriodCommand}" />
+            <Label Grid.Column="1" Text="{Binding CurrentDate, StringFormat='{0:MMMM yyyy}'}" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" />
+            <Button Grid.Column="2" Text="→" Command="{Binding NextPeriodCommand}" />
+            <Button Grid.Column="3" Text="Day" Command="{Binding ChangeViewModeCommand}" CommandParameter="Day" />
+            <Button Grid.Column="4" Text="Week" Command="{Binding ChangeViewModeCommand}" CommandParameter="Week" />
+            <Button Grid.Column="5" Text="Month" Command="{Binding ChangeViewModeCommand}" CommandParameter="Month" />
+        </Grid>
+
+        <!-- Add Event Panel -->
+        <Frame Grid.Row="1" IsVisible="{Binding IsAddingEvent}" BackgroundColor="LightBlue" Padding="15" Margin="10,5">
+            <StackLayout Spacing="10">
+                <Label Text="{Binding SelectedEvent, Converter={StaticResource NullToTextConverter}, ConverterParameter='Add Event|Edit Event'}" FontSize="18" FontAttributes="Bold" />
+                
+                <Entry Placeholder="Event Title" Text="{Binding NewEventTitle}" />
+                <Editor Placeholder="Event Description" Text="{Binding NewEventDescription}" HeightRequest="80" />
+                
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <StackLayout Grid.Column="0">
+                        <Label Text="Start Date" />
+                        <DatePicker Date="{Binding NewEventStartDate}" />
+                        <TimePicker Time="{Binding NewEventStartDate, Converter={StaticResource DateTimeToTimeConverter}}" IsVisible="{Binding NewEventIsAllDay, Converter={StaticResource InverseBoolConverter}}" />
+                    </StackLayout>
+                    <StackLayout Grid.Column="1">
+                        <Label Text="End Date" />
+                        <DatePicker Date="{Binding NewEventEndDate}" />
+                        <TimePicker Time="{Binding NewEventEndDate, Converter={StaticResource DateTimeToTimeConverter}}" IsVisible="{Binding NewEventIsAllDay, Converter={StaticResource InverseBoolConverter}}" />
+                    </StackLayout>
+                </Grid>
+                
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <StackLayout Grid.Column="0" Orientation="Horizontal">
+                        <CheckBox IsChecked="{Binding NewEventIsAllDay}" />
+                        <Label Text="All Day" VerticalOptions="Center" />
+                    </StackLayout>
+                    <Picker Grid.Column="1" Title="Category" ItemsSource="{Binding Categories}" SelectedItem="{Binding NewEventCategory}" />
+                </Grid>
+                
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Button Text="{Binding SelectedEvent, Converter={StaticResource NullToTextConverter}, ConverterParameter='Add|Save'}" Command="{Binding SelectedEvent, Converter={StaticResource NullToCommandConverter}, ConverterParameter='AddEvent|SaveEvent'}" HorizontalOptions="FillAndExpand" />
+                    <Button Text="Cancel" Clicked="OnCancelEvent" HorizontalOptions="FillAndExpand" />
+                </StackLayout>
+            </StackLayout>
+        </Frame>
+
+        <!-- Calendar Views -->
+        <ScrollView Grid.Row="2">
+            <!-- Day View -->
+            <StackLayout IsVisible="{Binding ViewMode, Converter={StaticResource StringEqualConverter}, ConverterParameter='Day'}">
+                <Label Text="{Binding SelectedDate, StringFormat='{0:dddd, MMMM dd, yyyy}'}" FontSize="18" FontAttributes="Bold" Margin="10" />
+                <CollectionView ItemsSource="{Binding DayEvents}" Margin="10">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame BackgroundColor="{Binding Color}" Margin="0,5" Padding="10" CornerRadius="8">
+                                <StackLayout>
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" TextColor="White" />
+                                    <Label Text="{Binding Description}" TextColor="White" Opacity="0.9" />
+                                    <Label Text="{Binding StartDate, StringFormat='{0:HH:mm}'} - {Binding EndDate, StringFormat='{0:HH:mm}'}" 
+                                           IsVisible="{Binding IsAllDay, Converter={StaticResource InverseBoolConverter}}" 
+                                           TextColor="White" FontSize="12" />
+                                    <Label Text="All Day" IsVisible="{Binding IsAllDay}" TextColor="White" FontSize="12" />
+                                    <StackLayout Orientation="Horizontal" Spacing="10">
+                                        <Button Text="Edit" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=EditEventCommand}" CommandParameter="{Binding .}" />
+                                        <Button Text="Delete" Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=DeleteEventCommand}" CommandParameter="{Binding .}" />
+                                    </StackLayout>
+                                </StackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <!-- Week View -->
+            <StackLayout IsVisible="{Binding ViewMode, Converter={StaticResource StringEqualConverter}, ConverterParameter='Week'}">
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*" Margin="10">
+                    <CollectionView Grid.ColumnSpan="7" ItemsSource="{Binding WeekDays}">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical" Span="7" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Frame Padding="5" CornerRadius="5" BackgroundColor="{Binding ., Converter={StaticResource DateToColorConverter}, ConverterParameter='{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=SelectedDate}'}">
+                                    <StackLayout>
+                                        <Label Text="{Binding ., StringFormat='{0:dd}'}" FontAttributes="Bold" HorizontalOptions="Center" />
+                                        <Label Text="{Binding ., StringFormat='{0:ddd}'}" FontSize="10" HorizontalOptions="Center" />
+                                    </StackLayout>
+                                    <Frame.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=SelectDateCommand}" CommandParameter="{Binding .}" />
+                                    </Frame.GestureRecognizers>
+                                </Frame>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+                
+                <CollectionView ItemsSource="{Binding WeekEvents}" Margin="10">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame BackgroundColor="{Binding Color}" Margin="0,2" Padding="8" CornerRadius="5">
+                                <StackLayout Orientation="Horizontal">
+                                    <Label Text="{Binding StartDate, StringFormat='{0:ddd dd}'}" FontAttributes="Bold" TextColor="White" WidthRequest="60" />
+                                    <StackLayout HorizontalOptions="FillAndExpand">
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" TextColor="White" />
+                                        <Label Text="{Binding StartDate, StringFormat='{0:HH:mm}'} - {Binding EndDate, StringFormat='{0:HH:mm}'}" 
+                                               IsVisible="{Binding IsAllDay, Converter={StaticResource InverseBoolConverter}}" 
+                                               TextColor="White" FontSize="10" />
+                                    </StackLayout>
+                                </StackLayout>
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=EditEventCommand}" CommandParameter="{Binding .}" />
+                                </Frame.GestureRecognizers>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+
+            <!-- Month View -->
+            <StackLayout IsVisible="{Binding ViewMode, Converter={StaticResource StringEqualConverter}, ConverterParameter='Month'}">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    
+                    <!-- Day Headers -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*">
+                        <Label Grid.Column="0" Text="Sun" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="1" Text="Mon" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="2" Text="Tue" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="3" Text="Wed" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="4" Text="Thu" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="5" Text="Fri" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Grid.Column="6" Text="Sat" FontAttributes="Bold" HorizontalOptions="Center" />
+                    </Grid>
+                    
+                    <!-- Month Days -->
+                    <CollectionView Grid.Row="1" ItemsSource="{Binding MonthDays}" HeightRequest="400">
+                        <CollectionView.ItemsLayout>
+                            <GridItemsLayout Orientation="Vertical" Span="7" VerticalItemSpacing="1" HorizontalItemSpacing="1" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Frame Padding="2" CornerRadius="3" HeightRequest="60" 
+                                       BackgroundColor="{Binding ., Converter={StaticResource MonthDateToColorConverter}, ConverterParameter='{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=CurrentDate}'}">
+                                    <StackLayout>
+                                        <Label Text="{Binding ., StringFormat='{0:dd}'}" FontSize="12" HorizontalOptions="Center" />
+                                        <!-- Show event indicators -->
+                                        <StackLayout Spacing="1" IsVisible="{Binding ., Converter={StaticResource DateHasEventsConverter}, ConverterParameter='{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=MonthEvents}'}">
+                                            <Ellipse Fill="Red" WidthRequest="4" HeightRequest="4" HorizontalOptions="Center" />
+                                        </StackLayout>
+                                    </StackLayout>
+                                    <Frame.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:CalendarViewModel}}, Path=SelectDateCommand}" CommandParameter="{Binding .}" />
+                                    </Frame.GestureRecognizers>
+                                </Frame>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </StackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

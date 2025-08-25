@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.AccountSettingsPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Account Settings">
+
+    <ScrollView>
+        <StackLayout Spacing="20" Padding="20">
+            <!-- Profile Section -->
+            <Frame Style="{StaticResource CardFrame}">
+                <StackLayout Spacing="15">
+                    <Label Text="Profile Information" Style="{StaticResource Heading3}" />
+                    
+                    <StackLayout>
+                        <Label Text="Full Name" />
+                        <Entry Text="John Doe" Style="{StaticResource EntryDefault}" />
+                    </StackLayout>
+                    
+                    <StackLayout>
+                        <Label Text="Email Address" />
+                        <Entry Text="john.doe@example.com" Style="{StaticResource EntryDefault}" />
+                    </StackLayout>
+                    
+                    <StackLayout>
+                        <Label Text="Avatar" />
+                        <Button Text="Change Avatar" Style="{StaticResource ButtonOutline}" />
+                    </StackLayout>
+                    
+                    <Button Text="Update Profile" Style="{StaticResource ButtonPrimary}" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Security Section -->
+            <Frame Style="{StaticResource CardFrame}">
+                <StackLayout Spacing="15">
+                    <Label Text="Security" Style="{StaticResource Heading3}" />
+                    
+                    <Button Text="Change Password" Style="{StaticResource ButtonOutline}" />
+                    <Button Text="Two-Factor Authentication" Style="{StaticResource ButtonOutline}" />
+                    <Button Text="Login History" Style="{StaticResource ButtonOutline}" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Preferences Section -->
+            <Frame Style="{StaticResource CardFrame}">
+                <StackLayout Spacing="15">
+                    <Label Text="Preferences" Style="{StaticResource Heading3}" />
+                    
+                    <StackLayout Orientation="Horizontal">
+                        <Label Text="Email Notifications" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
+                        <Switch IsToggled="True" />
+                    </StackLayout>
+                    
+                    <StackLayout Orientation="Horizontal">
+                        <Label Text="Push Notifications" VerticalOptions="Center" HorizontalOptions="StartAndExpand" />
+                        <Switch IsToggled="False" />
+                    </StackLayout>
+                    
+                    <StackLayout>
+                        <Label Text="Language" />
+                        <Picker Title="Select Language">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>English</x:String>
+                                    <x:String>Spanish</x:String>
+                                    <x:String>French</x:String>
+                                    <x:String>German</x:String>
+                                    <x:String>Chinese</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- Danger Zone -->
+            <Frame Style="{StaticResource CardFrame}" BackgroundColor="#FFEBEE">
+                <StackLayout Spacing="15">
+                    <Label Text="Danger Zone" Style="{StaticResource Heading3}" TextColor="Red" />
+                    
+                    <Button Text="Export Account Data" Style="{StaticResource ButtonOutline}" />
+                    <Button Text="Delete Account" BackgroundColor="Red" TextColor="White" />
+                </StackLayout>
+            </Frame>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

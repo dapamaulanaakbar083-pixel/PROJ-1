@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.BoardPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AppFlowyMAUI.ViewModels"
+             Title="{Binding CurrentView.Name}">
+
+    <ContentPage.BindingContext>
+        <viewModels:BoardViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add Column" Command="{Binding Path=BindingContext.AddColumnCommand, Source={x:Reference BoardPageRef}}" />
+        <ToolbarItem Text="Add Card" Command="{Binding Path=BindingContext.AddCardCommand, Source={x:Reference BoardPageRef}}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid x:Name="BoardPageRef" RowDefinitions="Auto,Auto,Auto,*">
+        <!-- Search and Filters -->
+        <StackLayout Grid.Row="0" Orientation="Horizontal" Padding="10" Spacing="10">
+            <SearchBar Placeholder="Search cards..." Text="{Binding SearchText}" SearchCommand="{Binding SearchCommand}" HorizontalOptions="FillAndExpand" />
+            <Button Text="High Priority" Command="{Binding FilterByPriorityCommand}" CommandParameter="High" BackgroundColor="Red" TextColor="White" />
+            <Button Text="Due Soon" Command="{Binding FilterByDueDateCommand}" CommandParameter="3" BackgroundColor="Orange" TextColor="White" />
+            <Button Text="Clear" Command="{Binding ClearFiltersCommand}" />
+        </StackLayout>
+
+        <!-- Add Column Panel -->
+        <Frame Grid.Row="1" IsVisible="{Binding IsAddingColumn}" BackgroundColor="LightGray" Padding="10" Margin="10,5">
+            <StackLayout Orientation="Horizontal" Spacing="10">
+                <Entry Placeholder="Column Name" Text="{Binding NewColumnName}" HorizontalOptions="FillAndExpand" />
+                <Button Text="Add" Command="{Binding AddColumnCommand}" />
+                <Button Text="Cancel" Clicked="OnCancelAddColumn" />
+            </StackLayout>
+        </Frame>
+
+        <!-- Add Card Panel -->
+        <Frame Grid.Row="2" IsVisible="{Binding IsAddingCard}" BackgroundColor="LightBlue" Padding="10" Margin="10,5">
+            <StackLayout Spacing="10">
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Entry Placeholder="Card Title" Text="{Binding NewCardTitle}" HorizontalOptions="FillAndExpand" />
+                    <Picker Title="Select Column" ItemsSource="{Binding Columns}" ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedColumn}" />
+                </StackLayout>
+                <Entry Placeholder="Card Description" Text="{Binding NewCardDescription}" />
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Button Text="Add Card" Command="{Binding AddCardCommand}" />
+                    <Button Text="Cancel" Clicked="OnCancelAddCard" />
+                </StackLayout>
+            </StackLayout>
+        </Frame>
+
+        <!-- Kanban Board -->
+        <ScrollView Grid.Row="3" Orientation="Horizontal">
+            <StackLayout Orientation="Horizontal" Spacing="20" Padding="10">
+                <!-- Board Columns -->
+                <CollectionView ItemsSource="{Binding Columns}" WidthRequest="2000">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="15" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame WidthRequest="280" BackgroundColor="{Binding Color}" CornerRadius="10" Padding="10">
+                                <StackLayout Spacing="10">
+                                    <!-- Column Header -->
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding Cards.Count, StringFormat='({0})'}" FontSize="14" Opacity="0.7" />
+                                    </Grid>
+                                    
+                                    <!-- Cards in Column -->
+                                    <CollectionView ItemsSource="{Binding Cards}" HeightRequest="600">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Frame BackgroundColor="White" Padding="10" Margin="0,5" CornerRadius="8" HasShadow="True">
+                                                    <StackLayout Spacing="8">
+                                                        <!-- Card Title -->
+                                                        <Label Text="{Binding Title}" FontSize="16" FontAttributes="Bold" />
+                                                        
+                                                        <!-- Card Description -->
+                                                        <Label Text="{Binding Description}" FontSize="12" Opacity="0.8" LineBreakMode="WordWrap" />
+                                                        
+                                                        <!-- Priority and Due Date -->
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <Frame Grid.Column="0" Padding="5,2" CornerRadius="10" BackgroundColor="{Binding Priority, Converter={StaticResource PriorityToColorConverter}}">
+                                                                <Label Text="{Binding Priority}" FontSize="10" TextColor="White" HorizontalOptions="Center" />
+                                                            </Frame>
+                                                            <Label Grid.Column="1" Text="{Binding DueDate, StringFormat='{0:MMM dd}'}" FontSize="10" Opacity="0.6" />
+                                                        </Grid>
+                                                        
+                                                        <!-- Tags -->
+                                                        <CollectionView ItemsSource="{Binding Tags}" HeightRequest="25" IsVisible="{Binding Tags.Count, Converter={StaticResource CountToBoolConverter}}">
+                                                            <CollectionView.ItemsLayout>
+                                                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="5" />
+                                                            </CollectionView.ItemsLayout>
+                                                            <CollectionView.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Frame BackgroundColor="LightGray" Padding="5,2" CornerRadius="5">
+                                                                        <Label Text="{Binding .}" FontSize="8" />
+                                                                    </Frame>
+                                                                </DataTemplate>
+                                                            </CollectionView.ItemTemplate>
+                                                        </CollectionView>
+                                                        
+                                                        <!-- Card Actions -->
+                                                        <StackLayout Orientation="Horizontal" Spacing="5">
+                                                            <Button Text="Edit" FontSize="10" 
+                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BoardViewModel}}, Path=EditCardCommand}"
+                                                                    CommandParameter="{Binding .}" />
+                                                            <Button Text="Delete" FontSize="10" 
+                                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BoardViewModel}}, Path=RemoveCardCommand}"
+                                                                    CommandParameter="{Binding .}" />
+                                                        </StackLayout>
+                                                    </StackLayout>
+                                                    
+                                                    <!-- Drag and Drop Gesture -->
+                                                    <Frame.GestureRecognizers>
+                                                        <DragGestureRecognizer CanDrag="True" />
+                                                        <DropGestureRecognizer AllowDrop="True" />
+                                                    </Frame.GestureRecognizers>
+                                                </Frame>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                    
+                                    <!-- Add Card to Column Button -->
+                                    <Button Text="+ Add Card" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:BoardViewModel}}, Path=AddCardCommand}"
+                                            BackgroundColor="Transparent" 
+                                            BorderColor="Gray" 
+                                            BorderWidth="1" />
+                                </StackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+        </ScrollView>
+
+        <!-- Card Edit Modal (overlay) -->
+        <Frame Grid.RowSpan="4" IsVisible="{Binding SelectedCard, Converter={StaticResource NullToBoolConverter}}" 
+               BackgroundColor="White" Padding="20" Margin="50" VerticalOptions="Center">
+            <StackLayout Spacing="15">
+                <Label Text="Edit Card" FontSize="20" FontAttributes="Bold" />
+                <Entry Text="{Binding SelectedCard.Title}" Placeholder="Card Title" />
+                <Editor Text="{Binding SelectedCard.Description}" Placeholder="Card Description" HeightRequest="100" />
+                <Picker Title="Priority" 
+                        ItemsSource="{Binding PriorityOptions}" 
+                        SelectedItem="{Binding SelectedCard.Priority}" />
+                <DatePicker Date="{Binding SelectedCard.DueDate}" />
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Button Text="Save" Command="{Binding SaveCardCommand}" HorizontalOptions="FillAndExpand" />
+                    <Button Text="Cancel" Clicked="OnCancelEditCard" HorizontalOptions="FillAndExpand" />
+                </StackLayout>
+            </StackLayout>
+        </Frame>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Default Button Style -->
+    <Style x:Key="ButtonOutline" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource White}"/>
+        <Setter Property="TextColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BorderWidth" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="MinimumWidthRequest" Value="44"/>
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{DynamicResource Gray300}" />
+                            <Setter Property="BorderColor" Value="{DynamicResource Gray200}" />
+                            <Setter Property="Opacity" Value="0.5" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Primary Button Style -->
+    <Style x:Key="ButtonPrimary" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Primary}"/>
+        <Setter Property="TextColor" Value="{DynamicResource White}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BorderWidth" Value="0"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="MinimumWidthRequest" Value="44"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+    </Style>
+
+    <!-- Secondary Button Style -->
+    <Style x:Key="ButtonSecondary" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Secondary}"/>
+        <Setter Property="TextColor" Value="{DynamicResource Primary}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource Secondary}"/>
+        <Setter Property="BorderWidth" Value="0"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="MinimumWidthRequest" Value="44"/>
+    </Style>
+
+    <!-- Card Frame Style -->
+    <Style x:Key="CardFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceCard}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource BorderLight}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="HasShadow" Value="True"/>
+    </Style>
+
+    <!-- Sidebar Frame Style -->
+    <Style x:Key="SidebarFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceSidebar}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource BorderLight}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <!-- Heading Styles -->
+    <Style x:Key="Heading1" TargetType="Label">
+        <Setter Property="FontSize" Value="32"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+
+    <Style x:Key="Heading2" TargetType="Label">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+
+    <Style x:Key="Heading3" TargetType="Label">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+
+    <!-- Body Text Styles -->
+    <Style x:Key="BodyText" TargetType="Label">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="LineHeight" Value="1.5"/>
+    </Style>
+
+    <Style x:Key="BodyTextSecondary" TargetType="Label">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="LineHeight" Value="1.5"/>
+    </Style>
+
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}"/>
+    </Style>
+
+    <!-- Input Styles -->
+    <Style x:Key="EntryDefault" TargetType="Entry">
+        <Setter Property="BackgroundColor" Value="{DynamicResource White}"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="Margin" Value="0,5"/>
+    </Style>
+
+    <Style x:Key="EditorDefault" TargetType="Editor">
+        <Setter Property="BackgroundColor" Value="{DynamicResource White}"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinimumHeightRequest" Value="80"/>
+        <Setter Property="Margin" Value="0,5"/>
+    </Style>
+
+    <!-- Search Bar Style -->
+    <Style x:Key="SearchBarDefault" TargetType="SearchBar">
+        <Setter Property="BackgroundColor" Value="{DynamicResource White}"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinimumHeightRequest" Value="44"/>
+        <Setter Property="Margin" Value="0,5"/>
+    </Style>
+
+    <!-- Priority Indicator Styles -->
+    <Style x:Key="PriorityHigh" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PriorityHigh}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <Style x:Key="PriorityMedium" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PriorityMedium}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <Style x:Key="PriorityLow" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PriorityLow}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <!-- Status Indicator Styles -->
+    <Style x:Key="StatusSuccess" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Success}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="6,3"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <Style x:Key="StatusWarning" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Warning}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="6,3"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <Style x:Key="StatusError" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Error}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="6,3"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <!-- Toolbar Style -->
+    <Style x:Key="ToolbarFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SurfaceToolbar}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource BorderLight}"/>
+        <Setter Property="CornerRadius" Value="0"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="HasShadow" Value="True"/>
+    </Style>
+
+    <!-- List Item Style -->
+    <Style x:Key="ListItemFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{DynamicResource White}"/>
+        <Setter Property="BorderColor" Value="{DynamicResource BorderLight}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="Margin" Value="0,4"/>
+        <Setter Property="HasShadow" Value="False"/>
+    </Style>
+
+    <!-- Separator Line -->
+    <Style x:Key="SeparatorLine" TargetType="BoxView">
+        <Setter Property="BackgroundColor" Value="{DynamicResource BorderLight}"/>
+        <Setter Property="HeightRequest" Value="1"/>
+        <Setter Property="Margin" Value="0,8"/>
+    </Style>
+
+</ResourceDictionary>

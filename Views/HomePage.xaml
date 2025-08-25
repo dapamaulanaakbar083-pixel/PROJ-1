@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.HomePage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AppFlowyMAUI.ViewModels"
+             Title="Home">
+
+    <ContentPage.BindingContext>
+        <viewModels:MainShellViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <StackLayout Spacing="20" Padding="20">
+            <!-- Welcome Section -->
+            <Frame BackgroundColor="{DynamicResource Primary}" CornerRadius="10" Padding="20">
+                <StackLayout>
+                    <Label Text="{Binding CurrentWorkspace.Name, StringFormat='Welcome to {0}'}" 
+                           FontSize="24" FontAttributes="Bold" TextColor="White" />
+                    <Label Text="Organize your work and boost productivity" 
+                           FontSize="16" TextColor="White" Opacity="0.8" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Quick Actions -->
+            <Label Text="Quick Actions" FontSize="20" FontAttributes="Bold" />
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="📄 New Document" 
+                        Command="{Binding CreateNewViewCommand}" 
+                        CommandParameter="{x:Static local:ViewType.Document}"
+                        BackgroundColor="{DynamicResource Secondary}" />
+                <Button Grid.Column="1" Text="📊 New Grid" 
+                        Command="{Binding CreateNewViewCommand}" 
+                        CommandParameter="{x:Static local:ViewType.Grid}"
+                        BackgroundColor="{DynamicResource Secondary}" />
+                <Button Grid.Column="2" Text="📋 New Board" 
+                        Command="{Binding CreateNewViewCommand}" 
+                        CommandParameter="{x:Static local:ViewType.Board}"
+                        BackgroundColor="{DynamicResource Secondary}" />
+                <Button Grid.Column="3" Text="💬 New Chat" 
+                        Command="{Binding CreateNewViewCommand}" 
+                        CommandParameter="{x:Static local:ViewType.Chat}"
+                        BackgroundColor="{DynamicResource Secondary}" />
+            </Grid>
+
+            <!-- Recent Views -->
+            <Label Text="Recent Views" FontSize="20" FontAttributes="Bold" />
+            <CollectionView ItemsSource="{Binding RecentViews}" HeightRequest="200">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="10" ColumnDefinitions="Auto,*,Auto">
+                            <Label Grid.Column="0" Text="{Binding Icon}" FontSize="20" />
+                            <StackLayout Grid.Column="1" Margin="10,0">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding ViewType}" FontSize="12" Opacity="0.7" />
+                                <Label Text="{Binding UpdatedAt, StringFormat='Updated {0:MMM dd, yyyy}'}" 
+                                       FontSize="10" Opacity="0.5" />
+                            </StackLayout>
+                            <Button Grid.Column="2" Text="Open" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=NavigateToViewCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Favorites -->
+            <Label Text="Favorites" FontSize="20" FontAttributes="Bold" />
+            <CollectionView ItemsSource="{Binding FavoriteViews}" HeightRequest="200">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="10" ColumnDefinitions="Auto,*,Auto,Auto">
+                            <Label Grid.Column="0" Text="{Binding Icon}" FontSize="20" />
+                            <StackLayout Grid.Column="1" Margin="10,0">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding ViewType}" FontSize="12" Opacity="0.7" />
+                            </StackLayout>
+                            <Button Grid.Column="2" Text="⭐" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=ToggleFavoriteCommand}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="3" Text="Open" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=NavigateToViewCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- All Views -->
+            <Label Text="All Views" FontSize="20" FontAttributes="Bold" />
+            <SearchBar Placeholder="Search views..." Text="{Binding SearchText}" 
+                       SearchCommand="{Binding SearchViewsCommand}" />
+            
+            <CollectionView ItemsSource="{Binding Views}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="10" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                            <Label Grid.Column="0" Text="{Binding Icon}" FontSize="20" />
+                            <StackLayout Grid.Column="1" Margin="10,0">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding ViewType}" FontSize="12" Opacity="0.7" />
+                                <Label Text="{Binding UpdatedAt, StringFormat='Updated {0:MMM dd, yyyy}'}" 
+                                       FontSize="10" Opacity="0.5" />
+                            </StackLayout>
+                            <Button Grid.Column="2" Text="{Binding IsFavorite, Converter={StaticResource BoolToFavoriteConverter}}" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=ToggleFavoriteCommand}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="3" Text="Open" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=NavigateToViewCommand}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="4" Text="🗑️" 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainShellViewModel}}, Path=DeleteViewCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}" />
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

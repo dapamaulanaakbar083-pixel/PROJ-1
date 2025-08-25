@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.DocumentPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AppFlowyMAUI.ViewModels"
+             Title="{Binding Title}">
+
+    <ContentPage.BindingContext>
+        <viewModels:DocumentViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Save" Command="{Binding SaveDocumentCommand}" />
+        <ToolbarItem Text="Edit" Command="{Binding StartEditingCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Title Section -->
+        <Entry Grid.Row="0" Text="{Binding Title}" 
+               Placeholder="Document Title" FontSize="24" FontAttributes="Bold" 
+               Margin="20,10" />
+
+        <!-- Formatting Toolbar -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HeightRequest="50">
+            <StackLayout Orientation="Horizontal" Spacing="5" Padding="10,5">
+                <Button Text="H1" Command="{Binding InsertHeadingCommand}" CommandParameter="1" FontSize="12" />
+                <Button Text="H2" Command="{Binding InsertHeadingCommand}" CommandParameter="2" FontSize="12" />
+                <Button Text="H3" Command="{Binding InsertHeadingCommand}" CommandParameter="3" FontSize="12" />
+                <BoxView WidthRequest="1" BackgroundColor="Gray" />
+                <Button Text="B" FontAttributes="Bold" Command="{Binding ToggleBoldCommand}" FontSize="12" />
+                <Button Text="I" FontAttributes="Italic" Command="{Binding ToggleItalicCommand}" FontSize="12" />
+                <Button Text="S" Command="{Binding ToggleStrikethroughCommand}" FontSize="12" />
+                <BoxView WidthRequest="1" BackgroundColor="Gray" />
+                <Button Text="•" Command="{Binding InsertBulletListCommand}" FontSize="12" />
+                <Button Text="1." Command="{Binding InsertNumberedListCommand}" FontSize="12" />
+                <BoxView WidthRequest="1" BackgroundColor="Gray" />
+                <Button Text="Link" Command="{Binding InsertLinkCommand}" FontSize="12" />
+                <Button Text="Image" Command="{Binding InsertImageCommand}" FontSize="12" />
+                <Button Text="Table" Command="{Binding InsertTableCommand}" FontSize="12" />
+                <Button Text="Code" Command="{Binding InsertCodeBlockCommand}" FontSize="12" />
+                <Button Text="Quote" Command="{Binding InsertQuoteCommand}" FontSize="12" />
+            </StackLayout>
+        </ScrollView>
+
+        <!-- Document Editor -->
+        <Border Grid.Row="2" Stroke="LightGray" StrokeThickness="1" Margin="20,10">
+            <Editor Text="{Binding DocumentContent}" 
+                    Placeholder="Start writing your document here..."
+                    AutoSize="TextChanges"
+                    FontSize="16"
+                    Margin="10" />
+        </Border>
+
+        <!-- Status Bar -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" Padding="20,5" BackgroundColor="LightGray">
+            <StackLayout Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                <Label Text="{Binding WordCount, StringFormat='{0} words'}" FontSize="12" />
+                <Label Text="{Binding CharacterCount, StringFormat='{0} characters'}" FontSize="12" />
+            </StackLayout>
+            
+            <ActivityIndicator Grid.Column="1" IsVisible="{Binding IsAutoSaving}" IsRunning="{Binding IsAutoSaving}" WidthRequest="16" HeightRequest="16" />
+            <Label Grid.Column="2" Text="Auto-saving..." IsVisible="{Binding IsAutoSaving}" FontSize="12" Margin="5,0" />
+            <Label Grid.Column="3" Text="{Binding LastSaved, StringFormat='Last saved: {0:HH:mm:ss}'}" FontSize="12" />
+        </Grid>
+    </Grid>
+</ContentPage>

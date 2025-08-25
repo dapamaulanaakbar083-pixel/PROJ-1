@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="AppFlowyMAUI.Views.ChatPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewModels="clr-namespace:AppFlowyMAUI.ViewModels"
+             Title="AI Chat">
+
+    <ContentPage.BindingContext>
+        <viewModels:ChatViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="New Chat" Command="{Binding CreateNewSessionCommand}" />
+        <ToolbarItem Text="Clear" Command="{Binding ClearCurrentSessionCommand}" />
+        <ToolbarItem Text="Export" Command="{Binding ExportChatCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid ColumnDefinitions="250,*" x:Name="ChatPageRef">
+        <!-- Sidebar with chat sessions and settings -->
+        <StackLayout Grid.Column="0" BackgroundColor="LightGray" Padding="10" Spacing="10">
+            <!-- Model Settings -->
+            <Frame BackgroundColor="White" Padding="10" CornerRadius="8">
+                <StackLayout Spacing="8">
+                    <Label Text="AI Settings" FontAttributes="Bold" />
+                    <Picker Title="Model" ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}" />
+                    <StackLayout>
+                        <Label Text="{Binding Temperature, StringFormat='Temperature: {0:F1}'}" FontSize="12" />
+                        <Slider Minimum="0" Maximum="1" Value="{Binding Temperature}" />
+                    </StackLayout>
+                    <StackLayout>
+                        <Label Text="{Binding MaxTokens, StringFormat='Max Tokens: {0}'}" FontSize="12" />
+                        <Slider Minimum="100" Maximum="4000" Value="{Binding MaxTokens}" />
+                    </StackLayout>
+                </StackLayout>
+            </Frame>
+
+            <!-- Preset Prompts -->
+            <Frame BackgroundColor="White" Padding="10" CornerRadius="8">
+                <StackLayout Spacing="5">
+                    <Label Text="Quick Prompts" FontAttributes="Bold" />
+                    <CollectionView ItemsSource="{Binding PresetPrompts}" HeightRequest="150">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Button Text="{Binding .}" FontSize="10" Margin="0,2" 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=UsePresetPromptCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </StackLayout>
+            </Frame>
+
+            <!-- Chat Sessions -->
+            <Frame BackgroundColor="White" Padding="10" CornerRadius="8" VerticalOptions="FillAndExpand">
+                <StackLayout Spacing="5">
+                    <Label Text="Chat Sessions" FontAttributes="Bold" />
+                    <CollectionView ItemsSource="{Binding Sessions}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Frame BackgroundColor="{Binding ., Converter={StaticResource ActiveSessionConverter}, ConverterParameter='{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=CurrentSession}'}" 
+                                       Padding="8" Margin="0,2" CornerRadius="5">
+                                    <StackLayout>
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="12" />
+                                        <Label Text="{Binding UpdatedAt, StringFormat='{0:MMM dd, HH:mm}'}" FontSize="10" Opacity="0.7" />
+                                        <StackLayout Orientation="Horizontal" Spacing="5">
+                                            <Button Text="Load" FontSize="8" 
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=LoadSessionCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Text="Rename" FontSize="8" 
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=RenameSessionCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Text="Delete" FontSize="8" 
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=DeleteSessionCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                        </StackLayout>
+                                    </StackLayout>
+                                </Frame>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </StackLayout>
+            </Frame>
+        </StackLayout>
+
+        <!-- Main chat area -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+            <!-- Chat header -->
+            <Frame Grid.Row="0" BackgroundColor="LightBlue" Padding="15" Margin="0" CornerRadius="0">
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <Label Text="💬" FontSize="20" />
+                    <StackLayout HorizontalOptions="FillAndExpand">
+                        <Label Text="{Binding CurrentSession.Title}" FontAttributes="Bold" FontSize="16" />
+                        <Label Text="{Binding SelectedModel}" FontSize="12" Opacity="0.8" />
+                    </StackLayout>
+                    <ActivityIndicator IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}" />
+                </StackLayout>
+            </Frame>
+
+            <!-- Messages area -->
+            <ScrollView Grid.Row="1" Padding="10">
+                <CollectionView ItemsSource="{Binding Messages}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Frame BackgroundColor="{Binding MessageType, Converter={StaticResource MessageTypeToColorConverter}}" 
+                                   Margin="{Binding MessageType, Converter={StaticResource MessageTypeToMarginConverter}}" 
+                                   Padding="12" CornerRadius="10">
+                                <StackLayout Spacing="8">
+                                    <!-- Message header -->
+                                    <StackLayout Orientation="Horizontal" Spacing="8">
+                                        <Label Text="{Binding MessageType, Converter={StaticResource MessageTypeToIconConverter}}" FontSize="16" />
+                                        <Label Text="{Binding MessageType}" FontAttributes="Bold" FontSize="12" />
+                                        <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}" FontSize="10" Opacity="0.7" HorizontalOptions="EndAndExpand" />
+                                    </StackLayout>
+
+                                    <!-- Message content -->
+                                    <Label Text="{Binding Content}" FontSize="14" LineBreakMode="WordWrap" 
+                                           IsVisible="{Binding IsTyping, Converter={StaticResource InverseBoolConverter}}" />
+                                    
+                                    <!-- Typing indicator -->
+                                    <StackLayout Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsTyping}">
+                                        <ActivityIndicator IsRunning="{Binding IsTyping}" WidthRequest="16" HeightRequest="16" />
+                                        <Label Text="{Binding Content}" FontSize="14" />
+                                    </StackLayout>
+
+                                    <!-- Message info -->
+                                    <StackLayout Orientation="Horizontal" Spacing="10" IsVisible="{Binding MessageType, Converter={StaticResource MessageTypeToShowInfoConverter}}">
+                                        <Label Text="{Binding Tokens, StringFormat='Tokens: {0}'}" FontSize="10" Opacity="0.7" IsVisible="{Binding Tokens, Converter={StaticResource NullToBoolConverter}}" />
+                                        <Label Text="Error" TextColor="Red" FontSize="10" IsVisible="{Binding HasError}" />
+                                    </StackLayout>
+
+                                    <!-- Message actions -->
+                                    <StackLayout Orientation="Horizontal" Spacing="5">
+                                        <Button Text="Copy" FontSize="10" 
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=CopyMessageCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        <Button Text="Edit" FontSize="10" 
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=EditMessageCommand}"
+                                                CommandParameter="{Binding .}"
+                                                IsVisible="{Binding MessageType, Converter={StaticResource MessageTypeToCanEditConverter}}" />
+                                        <Button Text="Regenerate" FontSize="10" 
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ChatViewModel}}, Path=RegenerateResponseCommand}"
+                                                CommandParameter="{Binding .}"
+                                                IsVisible="{Binding MessageType, Converter={StaticResource MessageTypeToCanRegenerateConverter}}" />
+                                    </StackLayout>
+                                </StackLayout>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+
+            <!-- Message input area -->
+            <Frame Grid.Row="2" BackgroundColor="White" Padding="10" Margin="0" CornerRadius="0">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                    <!-- System prompt -->
+                    <Entry Grid.ColumnSpan="2" Grid.Row="0" 
+                           Text="{Binding SystemPrompt}" 
+                           Placeholder="System prompt (optional)" 
+                           FontSize="12" />
+                    
+                    <!-- Message input -->
+                    <Editor Grid.Column="0" Grid.Row="1" 
+                            Text="{Binding CurrentMessage}" 
+                            Placeholder="Type your message here..." 
+                            HeightRequest="60" 
+                            AutoSize="TextChanges" />
+                    
+                    <!-- Send button -->
+                    <Button Grid.Column="1" Grid.Row="1" 
+                            Text="Send" 
+                            Command="{Binding SendMessageCommand}" 
+                            IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}" 
+                            VerticalOptions="End" />
+                </Grid>
+            </Frame>
+        </Grid>
+    </Grid>
+</ContentPage>
